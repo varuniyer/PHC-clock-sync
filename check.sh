@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # This script runs every check of this repository, as root on a throwaway Fedora instance with the newest stable Go on PATH.
-# The checks run as nobody on a copy of the checkout.
+# $1 is a checkout of confined. The checks run as nobody on copies of the checkouts.
 set -euo pipefail
 # The lock makes the checks of the other repositories on this instance wait, because one dnf runs at a time.
 flock /var/tmp/check-dnf.lock dnf -y -q install git diffutils findutils util-linux
 work=$(mktemp -d /var/tmp/c.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 cp -a "$(dirname "$(realpath "$0")")" "$work/repository"
+cp -a "$(realpath "$1")" "$work/confined"
 mkdir "$work/home" "$work/tmp"
 chown -R nobody:nobody "$work"
 chmod 755 "$work"
@@ -48,9 +49,17 @@ cross_builds() {
     done
 }
 
+# confined's analyzer fails on an access that it cannot derive from the source.
+accesses() {
+    go build -C "$work/confined/generator" -o "$work/bin/" ./go-accesses
+    for architecture in $architectures; do
+        GOARCH=$architecture "$work/bin/go-accesses" .
+    done
+}
+
 unprivileged_checks() {
     cd "$work/repository"
-    in_parallel static_checks 'go test ./...' cross_builds
+    in_parallel static_checks 'go test ./...' cross_builds accesses
 }
-export -f unprivileged_checks in_parallel static_checks cross_builds
+export -f unprivileged_checks in_parallel static_checks cross_builds accesses
 setpriv --reuid=nobody --regid=nobody --clear-groups --no-new-privs env -u GOPATH -u GOCACHE -u GOMODCACHE -u XDG_CACHE_HOME HOME="$work/home" TMPDIR="$work/tmp" SHELL=/bin/bash bash -euo pipefail -c unprivileged_checks
