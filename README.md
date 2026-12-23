@@ -20,5 +20,5 @@ You need Go, a checkout of this repository, and a machine with a PTP hardware cl
 
 - [Running](docs/running.md) covers the argument, the privileges, and the log lines.
 - [Clock Correction](docs/servo.md) states how phc-clock-sync measures and corrects the clock.
-- [Builds and Releases](docs/builds.md) covers the workflow and what a release holds.
+- [Builds](docs/builds.md) covers the image build and the checks.
 - [Tests](docs/tests.md) covers what the Go tests simulate and what only a hardware clock shows.

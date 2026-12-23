@@ -1,5 +1,7 @@
-# Builds and Releases
+# Builds
 
-The workflow in `.github/workflows/ci.yml` runs on each push to `main`, each pull request, and each `v*` tag, with the newest stable Go release from go.dev. The workflow file lists its checks.
+The image build of [bootc-sealed-vm](https://github.com/varuniyer/bootc-sealed-vm) runs [`check.sh`](../check.sh) and publishes the image only when it passes.
 
-On a tag, it also publishes `phc-clock-sync-linux-arm64` and `phc-clock-sync-linux-amd64` with their build provenance attested, beside a copy of `go.mod` that names the Go release as its `toolchain`.
+The [README's quickstart](../README.md) holds the command that builds the binary.
+
+`check.sh` holds the commands of each check.
