@@ -1,3 +1,3 @@
-module phc-clock-sync
+module PHC-clock-sync
 
 go 1.27

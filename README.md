@@ -1,4 +1,4 @@
-# phc-clock-sync
+# PHC-clock-sync
 
 phc-clock-sync is a Linux daemon that keeps the system clock on the time of a PTP hardware clock (PHC), written in Go with the standard library alone. It runs on arm64 and amd64.
 
