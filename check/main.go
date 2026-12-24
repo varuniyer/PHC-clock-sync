@@ -21,7 +21,7 @@ func unprivilegedChecks(work string) error {
 					return err
 				}
 			}
-			outside, err := output(log, repository, nil, "go", "list", "-deps", "-f", "{{with .Module}}{{if not .Main}}{{$.ImportPath}}{{end}}{{end}}", ".")
+			outside, err := capturedOutput(log, repository, nil, "go", "list", "-deps", "-f", "{{with .Module}}{{if not .Main}}{{$.ImportPath}}{{end}}{{end}}", ".")
 			if err != nil {
 				return err
 			}

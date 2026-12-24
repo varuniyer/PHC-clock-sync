@@ -38,8 +38,8 @@ func run(log io.Writer, directory string, env []string, name string, arguments .
 	return runPrepared(command)
 }
 
-// Callers of output compare and join its text, which therefore has its final newlines trimmed.
-func output(log io.Writer, directory string, env []string, name string, arguments ...string) (string, error) {
+// Callers of capturedOutput compare and join its text, which therefore has its final newlines trimmed.
+func capturedOutput(log io.Writer, directory string, env []string, name string, arguments ...string) (string, error) {
 	command := preparedCommand(directory, env, name, arguments...)
 	var text strings.Builder
 	command.Stdout, command.Stderr = &text, log
@@ -141,7 +141,7 @@ func runUnprivileged(work string, arguments ...string) error {
 	if err != nil {
 		return err
 	}
-	// go run leaves the executable in a directory that nobody cannot enter.
+	// go run leaves the executable in a directory that only the user who runs it can enter.
 	copied := filepath.Join(work, "check-program")
 	if err := os.WriteFile(copied, program, 0o755); err != nil {
 		return err
@@ -175,11 +175,11 @@ func runUnprivileged(work string, arguments ...string) error {
 
 // The gofmt under GOROOT belongs to the toolchain that runs the checks.
 func gofmt(log io.Writer, directory string) error {
-	goroot, err := output(log, directory, nil, "go", "env", "GOROOT")
+	goroot, err := capturedOutput(log, directory, nil, "go", "env", "GOROOT")
 	if err != nil {
 		return err
 	}
-	unformatted, err := output(log, directory, nil, goroot+"/bin/gofmt", "-l", ".")
+	unformatted, err := capturedOutput(log, directory, nil, goroot+"/bin/gofmt", "-l", ".")
 	if err == nil && unformatted != "" {
 		err = errors.New("gofmt would change these files: " + unformatted)
 	}
