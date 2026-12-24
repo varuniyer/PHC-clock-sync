@@ -1,4 +1,4 @@
-// phc-clock-sync keeps the system clock on the time of a PTP hardware clock.
+// PHC-clock-sync keeps the system clock on the time of a PTP hardware clock.
 package main
 
 import (

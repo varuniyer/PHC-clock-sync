@@ -2,7 +2,7 @@
 
 ## Measurement
 
-Once a second, phc-clock-sync takes several samples of the hardware clock, each between two readings of the system clock, through `PTP_SYS_OFFSET_EXTENDED`. It keeps the sample with the shortest delay between the two, and takes the offset from the midpoint of that delay.
+Once a second, PHC-clock-sync takes several samples of the hardware clock, each between two readings of the system clock, through `PTP_SYS_OFFSET_EXTENDED`. It keeps the sample with the shortest delay between the two, and takes the offset from the midpoint of that delay.
 
 ## Correction
 
@@ -14,4 +14,4 @@ The drift starts from the rate that the kernel already runs at, so a restart kee
 
 ## Synchronization status
 
-While the offset is small enough to add to the drift, phc-clock-sync clears the kernel's `STA_UNSYNC` flag and sets the estimated error to the magnitude of the offset and the maximum error to that magnitude plus half the sample's delay.
+While the offset is small enough to add to the drift, PHC-clock-sync clears the kernel's `STA_UNSYNC` flag and sets the estimated error to the magnitude of the offset and the maximum error to that magnitude plus half the sample's delay.
