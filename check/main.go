@@ -61,9 +61,6 @@ func main() {
 		case len(os.Args) == 3 && os.Args[1] == "-unprivileged":
 			return unprivilegedChecks(os.Args[2])
 		case len(os.Args) == 2:
-			if err := dnfInstall("git", "diffutils", "findutils", "util-linux"); err != nil {
-				return err
-			}
 			work, err := workDirectory(map[string]string{"repository": ".", "confined": os.Args[1]})
 			if work != "" {
 				defer os.RemoveAll(work)
