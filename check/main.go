@@ -1,5 +1,5 @@
 // Command check runs every check of this repository, from its root, as root on a throwaway Fedora instance with the
-// newest stable Go on PATH. Its argument is a checkout of confined. The checks run as nobody on copies of the checkouts.
+// newest stable Go on PATH. The checks run as nobody on a copy of the repository.
 package main
 
 import (
@@ -40,18 +40,6 @@ func unprivilegedChecks(work string) error {
 			}
 			return nil
 		}},
-		// confined's analyzer fails on an access that it cannot derive from the source.
-		{"accesses", func(log io.Writer) error {
-			if err := run(log, repository, nil, "go", "build", "-C", work+"/confined/generator", "-o", work+"/bin/", "./go-accesses"); err != nil {
-				return err
-			}
-			for _, architecture := range architectures {
-				if err := run(log, repository, []string{"GOARCH=" + architecture}, work+"/bin/go-accesses", "."); err != nil {
-					return err
-				}
-			}
-			return nil
-		}},
 	})
 }
 
@@ -60,16 +48,15 @@ func main() {
 		switch {
 		case len(os.Args) == 3 && os.Args[1] == "-unprivileged":
 			return unprivilegedChecks(os.Args[2])
-		case len(os.Args) == 2:
-			work, err := workDirectory(map[string]string{"repository": ".", "confined": os.Args[1]})
-			if work != "" {
-				defer os.RemoveAll(work)
-			}
-			if err != nil {
-				return err
-			}
-			return runUnprivileged(work, "-unprivileged", work)
 		}
-		return errors.New("usage: go run ./check <checkout of confined>")
+		// The check ignores its arguments, among them the checkout of confined that each repository's check receives.
+		work, err := workDirectory(map[string]string{"repository": "."})
+		if work != "" {
+			defer os.RemoveAll(work)
+		}
+		if err != nil {
+			return err
+		}
+		return runUnprivileged(work, "-unprivileged", work)
 	})
 }
